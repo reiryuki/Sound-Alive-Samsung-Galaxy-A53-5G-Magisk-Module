@@ -15,7 +15,7 @@
 
 ## Changelog
 
-v2.3 https://github.com/reiryuki/Sound-Alive-Samsung-Galaxy-A53-5G-Magisk-Module
+v2.3 https://move2link.co/c72ff5a
 - Update libmagiskpolicy.so from Magisk (debug) 31.0 (31000)
 - Prepare /storage/emulated/"$UID"/Android/data/$PKG/ directories
 - Add a new optional dolby.mod_xml to let users to use any modified/custom dax-default.xml. Please read Optionals below.
