@@ -185,8 +185,8 @@ fi
 # recovery
 mount_partitions_in_recovery
 
-# magisk
-magisk_setup
+# mirror
+mirror_setup
 
 # path
 SYSTEM=`realpath $MIRROR/system`
@@ -231,7 +231,6 @@ if [ "`grep_prop mod.ui $OPTIONALS`" == 1 ]; then
   ui_print "- Using modified UI apk..."
   if [ -f $FILE ]; then
     cp -f $FILE $DIR
-    chmod 0644 $DIR/$APP.apk
     ui_print "  Applied"
   else
     ui_print "  ! There is no $FILE file."
@@ -455,6 +454,21 @@ hide_app
 
 # settings
 FILE=$MODPATH/system/vendor/etc/dolby/dax-default.xml
+if [ "`grep_prop dolby.mod_xml $OPTIONALS`" == 1 ]; then
+  MODFILE=/data/media/"$UID"/dax-default.xml
+  if [ -f $MODFILE ]; then
+    ui_print "- Copying"
+    ui_print "$MODFILE"
+    ui_print "  to"
+    ui_print "$FILE"
+    cp -f $MODFILE $FILE
+    ui_print " "
+  else
+    ui_print "! $MODFILE"
+    ui_print "  not found."
+    ui_print " "
+  fi
+fi
 PROP=`grep_prop dolby.bass $OPTIONALS`
 if [ "$PROP" == true ]; then
   ui_print "- Changing all bass-enhancer-enable value to true"
@@ -475,6 +489,22 @@ elif [ "$PROP" ] && [ "$PROP" != def ] && [ "$PROP" -gt 0 ]; then
     done
   else
     ui_print "- This version does not support bass-enhancer-boost"
+  fi
+fi
+PROP=`grep_prop dolby.bass_freq $OPTIONALS`
+if [ "$PROP" ] && [ "$PROP" != def ] && [ "$PROP" -gt 0 ]; then
+  ui_print "- Changing all bass-enhancer-enable value to true"
+  sed -i 's|bass-enhancer-enable value="false"|bass-enhancer-enable value="true"|g' $FILE
+  ROWS=`grep bass-enhancer-cutoff-frequency $FILE | sed -e 's|<bass-enhancer-cutoff-frequency value="||g' -e 's|"/>||g' -e 's|" />||g'`
+  if [ "$ROWS" ]; then
+    ui_print "- Default bass-enhancer-cutoff-frequency value:"
+    ui_print "$ROWS"
+    ui_print "- Changing all bass-enhancer-cutoff-frequency value to $PROP"
+    for ROW in $ROWS; do
+      sed -i "s|bass-enhancer-cutoff-frequency value=\"$ROW\"|bass-enhancer-cutoff-frequency value=\"$PROP\"|g" $FILE
+    done
+  else
+    ui_print "- This version does not support bass-enhancer-cutoff-frequency"
   fi
 fi
 if [ "`grep_prop dolby.virtualizer $OPTIONALS`" == 1 ]; then
@@ -755,7 +785,7 @@ fi
 
 # directory
 if [ "$API" -le 25 ]; then
-  ui_print "- /vendor/lib*/soundfx is not supported in SDK 25 and bellow"
+  ui_print "- /vendor/lib*/soundfx is not supported in SDK 25 and below"
   ui_print "  Using /system/lib*/soundfx instead"
   cp -rf $MODPATH/system/vendor/lib* $MODPATH/system
   rm -rf $MODPATH/system/vendor/lib*
@@ -780,18 +810,16 @@ MODSYSTEM=/system
 # unmount
 unmount_mirror
 
-
-
-
-
-
-
-
-
-
-
-
-
+# prepare
+PKG=com.samsung.android.soundassistant
+DIR=/storage/emulated/"$UID"/Android/data/$PKG/files
+DIR2=/storage/emulated/"$UID"/Android/data/$PKG/cache
+ui_print "- Creating directories:"
+ui_print "  $DIR"
+mkdir -p $DIR
+ui_print "  $DIR2"
+mkdir -p $DIR2
+ui_print " "
 
 
 
